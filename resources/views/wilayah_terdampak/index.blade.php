@@ -1,0 +1,187 @@
+@extends('adminlte::page')
+
+@section('title', 'Data Wilayah Terdampak')
+
+@section('content_header')
+    <h1>Data Wilayah Terdampak</h1>
+@stop
+
+@section('content')
+
+<div class="card">
+
+    <div class="card-header">
+
+        <a href="{{ route('wilayah-terdampak.create') }}"
+            class="btn btn-primary">
+
+            <i class="fas fa-plus"></i> Tambah Data
+
+        </a>
+
+    </div>
+
+    <div class="card-body">
+
+        <table id="tableWilayah"
+            class="table table-bordered table-striped">
+
+            <thead>
+
+                <tr>
+
+                    <th>No</th>
+                    <th>Ancaman</th>
+                    <th>Wilayah</th>
+                    <th>Penduduk</th>
+                    <th>Mengungsi</th>
+                    <th>Meninggal</th>
+                    <th>Hilang</th>
+                    <th>Luka Berat</th>
+                    <th>Luka Sedang</th>
+                    <th>Luka Ringan</th>
+                    <th>WNA</th>
+                    <th width="15%">Aksi</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach($wilayahs as $item)
+
+                    <tr>
+
+                        <td>{{ $loop->iteration }}</td>
+
+                        <td>
+                            {{ $item->ancaman->nama_ancaman ?? '-' }}
+                        </td>
+
+                        <td>{{ $item->nama_wilayah }}</td>
+
+                        <td>{{ number_format($item->jumlah_penduduk) }}</td>
+
+                        <td>{{ number_format($item->mengungsi) }}</td>
+
+                        <td>{{ number_format($item->meninggal) }}</td>
+
+                        <td>{{ number_format($item->hilang) }}</td>
+
+                        <td>{{ number_format($item->luka_berat) }}</td>
+
+                        <td>{{ number_format($item->luka_sedang) }}</td>
+
+                        <td>{{ number_format($item->luka_ringan) }}</td>
+
+                        <td>{{ number_format($item->wna_terdampak) }}</td>
+
+                        <td>
+
+                            <a href="{{ route('wilayah-terdampak.edit', $item->id) }}"
+                                class="btn btn-warning btn-sm">
+
+                                <i class="fas fa-edit"></i>
+
+                            </a>
+
+                            <form action="{{ route('wilayah-terdampak.destroy', $item->id) }}"
+                                method="POST"
+                                class="d-inline formDelete">
+
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit"
+                                    class="btn btn-danger btn-sm">
+
+                                    <i class="fas fa-trash"></i>
+
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                @endforeach
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+@stop
+
+@section('css')
+
+<link rel="stylesheet"
+    href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap4.min.css">
+
+@stop
+
+@section('js')
+
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap4.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+    $(document).ready(function(){
+
+        $('#tableWilayah').DataTable();
+
+        $('.formDelete').submit(function(e){
+
+            e.preventDefault();
+
+            let form = this;
+
+            Swal.fire({
+                title: 'Yakin?',
+                text: 'Data wilayah terdampak akan dihapus!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+
+                if(result.isConfirmed){
+                    form.submit();
+                }
+
+            });
+
+        });
+
+    });
+
+</script>
+
+@if(session('success'))
+
+<script>
+
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: '{{ session('success') }}',
+        timer: 2500,
+        showConfirmButton: false
+    });
+
+</script>
+
+@endif
+
+@stop
